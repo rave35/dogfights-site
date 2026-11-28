@@ -53,6 +53,12 @@ th.num,td.num{text-align:right}
 /* small touches */
 #app.themed{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
 .themed td.t10{color:var(--text)}
+/* the top 3: their place, name and a soft row tint in gold, silver and bronze */
+.themed tr.top1{--md:#d1a32a}.themed tr.top2{--md:#aeb5be}.themed tr.top3{--md:#c27a45}
+.themed tr.top1,.themed tr.top2,.themed tr.top3{background:color-mix(in srgb,var(--md) 9%,transparent)!important}
+.themed tr.top1 td,.themed tr.top2 td,.themed tr.top3 td{border-bottom-color:color-mix(in srgb,var(--md) 22%,var(--line))}
+.themed tr.top1 td:first-child,.themed tr.top2 td:first-child,.themed tr.top3 td:first-child{color:var(--md);font-weight:700;box-shadow:inset 3px 0 0 var(--md)!important}
+.themed tr.top1 td.pn,.themed tr.top2 td.pn,.themed tr.top3 td.pn{color:var(--md);font-weight:600}
 .themed td.pn{font-weight:500}
 .themed tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
 /* background: a thin aqua line along the very top, and a faint dot grid behind the leaderboard */
@@ -371,6 +377,8 @@ th.num,td.num{text-align:right}
   const sessElo = (elo) => '<span class="rank" style="color:' + SESSION_COLOURS.find(([min]) => elo >= min)[1] + '">' + fmtN(elo) + '</span>';
   const inSession = () => st.view === 'live' || !!st.session;
   const rk = (p) => inSession() ? sessElo(p.elo) : rank(p.elo);
+  const pillOf = (p) => { if (inSession()) { const c = SESSION_COLOURS.find(([min]) => p.elo >= min)[1]; return '<span class="elopill" style="--rc:' + c + '"><span class="rank" style="color:' + c + '">' + fmtN(p.elo) + '</span></span>'; }
+    const r = rankOf(p.elo); return '<span class="elopill" style="--rc:' + r.c + '"><span class="rank' + (r.name.startsWith('Bedrock') ? ' grad' : '') + '" style="color:' + r.c + ';--rc:' + r.c + '">' + r.name + '</span> ' + fmtN(p.elo) + '</span>'; };
   const head = (n) => '<img class="head" alt="" src="https://mc-heads.net/avatar/' + encodeURIComponent(n) + '/20" data-fb="' + fakeHead(n) + '">';
 
   const st = {v: 1, view: 'home', kit: 'shieldless', session: 0, q: '', page: 0, sort: 'elo', sel: null, rkit: 'all', rsess: 'all', stab: 'reset', player: null, pkit: 'shieldless', back: null};
@@ -403,7 +411,7 @@ th.num,td.num{text-align:right}
     : k === 'mvps' ? '<span class="star">★</span> ' + fmtN(p.mvps)
     : val(p, k);
   const table = (list, cols, heads, spice) => !list.length ? none : '<div class="tw"><table><thead><tr><th>#</th><th>Player</th><th' + (st.sort === 'elo' ? ' class="on"' : '') + ' data-act="sort" data-k="elo">' + (inSession() ? 'ELO' : 'Rank') + '</th>' + cols.map(([k, l]) => '<th class="num' + (k === st.sort ? ' on' : '') + '" data-act="sort" data-k="' + k + '">' + l + '</th>').join('') + '</tr></thead><tbody>' +
-    list.map(p => '<tr data-act="player" data-name="' + esc(p.name) + '" tabindex="0" style="--rc:' + (inSession() ? SESSION_COLOURS.find(([min]) => p.elo >= min)[1] : rankOf(p.elo).c) + '"><td class="muted' + (p.place <= 10 ? ' t10' : '') + '">' + p.place + '</td><td class="pn">' + (heads ? head(p.name) + ' ' : '') + esc(p.name) + '</td><td' + (st.sort === 'elo' ? ' class="on"' : '') + '>' + rk(p) + '</td>' + cols.map(([k]) => '<td class="num' + (k === st.sort ? ' on' : '') + '">' + (spice ? spiced(p, k, !cols.some(c => c[0] === 'wr')) : val(p, k)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    list.map(p => '<tr data-act="player" data-name="' + esc(p.name) + '" tabindex="0" style="--rc:' + (inSession() ? SESSION_COLOURS.find(([min]) => p.elo >= min)[1] : rankOf(p.elo).c) + '"' + (p.place <= 3 ? ' class="top' + p.place + '"' : '') + '><td class="muted' + (p.place <= 10 ? ' t10' : '') + '">' + p.place + '</td><td class="pn">' + (heads ? head(p.name) + ' ' : '') + esc(p.name) + '</td><td' + (st.sort === 'elo' ? ' class="on"' : '') + '>' + pillOf(p) + '</td>' + cols.map(([k]) => '<td class="num' + (k === st.sort ? ' on' : '') + '">' + (spice ? spiced(p, k, !cols.some(c => c[0] === 'wr')) : val(p, k)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   const SHORT = COLS.filter(c => ['wins', 'kd', 'mvps', 'adr'].includes(c[0]));
 
   // ---------- the ten drafts ----------
@@ -411,7 +419,7 @@ th.num,td.num{text-align:right}
   const icon = (t) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[t] + '</svg>';
   const legend = '<div class="legend">Session ELO: ' + SESSION_COLOURS.slice().reverse().map(([min, c], i) => '<span style="color:' + c + '">' + (i ? fmtN(min) : '1,000') + (i === 5 ? '+' : '') + '</span>').join(' ') + '</div>';
   // shared by the sidebar, sections and dense sheet drafts
-  const podiumOn = (rows) => (st.view === 'live' || (st.view === 'board' && !st.session)) && !st.q.trim() && st.sort === 'elo' && st.page === 0 && rows.length >= 3;
+  const podiumOn = (rows) => false && (st.view === 'live' || (st.view === 'board' && !st.session)) && !st.q.trim() && st.sort === 'elo' && st.page === 0 && rows.length >= 3;
   const podiumFor = (rows) => '<div class="podium">' + [1, 0, 2].map(i => { const p = rows[i];
     return '<div class="pod p' + (i + 1) + '" data-act="player" data-name="' + esc(p.name) + '" tabindex="0"><span class="nm">' + esc(p.name) + '</span><span>' + (inSession() ? '<span class="muted">ELO </span>' : '') + rk(p) + '</span><span class="pst"><b>' + fmtN(p.wins) + '</b> wins<i>·</i><b>' + p.kd + '</b> K/D<i>·</i><b>' + fmtN(p.mvps) + '</b> MVPs</span>' +
       '<div class="fig"><img class="body" alt="" src="https://mc-heads.net/body/' + encodeURIComponent(p.name) + '/56" data-fb="' + fakeBody(p.name) + '"></div><div class="blk"><b>' + (i + 1) + '</b></div></div>'; }).join('') + '</div>';
