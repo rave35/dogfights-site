@@ -479,7 +479,8 @@ th.num,td.num{text-align:right}
       '<circle style="fill:' + rankOf(pts[pts.length - 1]).c + '" cx="' + x(pts.length - 1) + '" cy="' + y(pts[pts.length - 1]) + '" r="4"/><text class="xl" x="' + pad + '" y="' + (H - 8) + '">' + pts.length + ' matches ago</text><text class="xl" x="' + (W - 8) + '" y="' + (H - 8) + '" text-anchor="end">Now</text></svg></div>';
   };
   const playerView = () => {
-    const name = st.player, kit = st.pkit;
+    const lc = (st.player || '').toLowerCase(), hit = ALL.find(x => x.name.toLowerCase() === lc);
+    const name = hit ? hit.name : st.player, kit = st.pkit;
     const board = ALL.filter(p => p.kit === kit).sort((a, b) => b.elo - a.elo);
     const p = board.find(x => x.name === name);
     const kitTabs = '<div class="ptabs">' + Object.entries(KITS).map(([k, l]) => '<button type="button" data-act="pkit" data-k="' + k + '"' + (k === kit ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>';
@@ -601,6 +602,15 @@ th.num,td.num{text-align:right}
     else if (a === 'match') { st.view = 'match'; st.match = +t.dataset.i; scrollTo(0, 0); }
     else if (a === 'view') { e.preventDefault(); st.view = t.dataset.view; st.session = 0; st.page = 0; }
     else return; render(); });
+  // links from the server: dogfights.live/#live, #results, #store, #board, #player=Name&kit=archaic
+  const route = () => { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return false;
+    const q = {}; h.split('&').forEach(x => { const i = x.indexOf('='); q[i < 0 ? x : x.slice(0, i)] = i < 0 ? '' : x.slice(i + 1); });
+    if (q.player) { st.player = q.player; st.pkit = q.kit === 'archaic' ? 'archaic' : 'shieldless'; st.back = {view: 'board'}; st.view = 'player'; }
+    else if (['live', 'results', 'store', 'board', 'home'].some(v => v in q)) { st.view = ['live', 'results', 'store', 'board', 'home'].find(v => v in q); }
+    else return false;
+    st.session = 0; st.page = 0; scrollTo(0, 0); return true; };
+  route();
+  addEventListener('hashchange', () => { if (route()) render(); });
   render();
   const fetchData = () => fetch(DATA_URL + '?t=' + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { loadData(d); loadError = false; render(); }).catch(() => { if (!loaded) { loadError = true; render(); } });
