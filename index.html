@@ -402,8 +402,7 @@ th.num,td.num{text-align:right}
       RESULTS.push({id: m.id, kit: m.kit, sess, date: mdy(m.time), time: m.time, live: false, a: team(m.red), b: team(m.blue)}); });
     const h = d.hct || {};
     HCT = (h.players || []).map(p => { const matches = p.wins + p.losses; return {name: p.name, uuid: p.uuid, elo: p.elo, matches, wins: p.wins, wr: matches ? p.wins / matches * 100 : 0,
-      kd: kd2(p.kills, p.deaths), mvps: p.mvps, adr: p.adr, tourn: p.tournaments, delta: p.delta || 0,
-      bow: p['arrows-shot'] ? Math.round(Math.min(100, p['arrows-hit'] * 100 / p['arrows-shot'])) : 0}; });
+      kd: kd2(p.kills, p.deaths), mvps: p.mvps, adr: p.adr, tourn: p.tournaments, delta: p.delta || 0}; });
     TLIVE = h.live || null; TSCHED = h.scheduled || null; TPAST = h.tournaments || [];
     loaded = true;
   };
@@ -445,7 +444,7 @@ th.num,td.num{text-align:right}
   const pager = (pages) => '<div class="pager"><button type="button" data-act="prev"' + (st.page ? '' : ' disabled') + '>Previous</button><span>Page ' + (st.page + 1) + ' of ' + pages + '</span><button type="button" data-act="next"' + (st.page >= pages - 1 ? ' disabled' : '') + '>Next</button></div>';
   const none = '<div class="none">No players found.</div>';
   const COLS = [['matches', 'Matches'], ['wins', 'Wins'], ['wr', 'Win %'], ['kd', 'K/D'], ['mvps', 'MVPs'], ['adr', 'ADR'], ['best', 'Best Dmg'], ['delta', 'Dmg Delta']];
-  const val = (p, k) => k === 'wr' ? (Math.round(p.wr * 10) / 10) + '%' : k === 'bow' ? p.bow + '%' : fmtN(p[k]);
+  const val = (p, k) => k === 'wr' ? (Math.round(p.wr * 10) / 10) + '%' : fmtN(p[k]);
   const spiced = (p, k, wr) => k === 'wins' && wr ? fmtN(p.wins) + ' <small class="wr">' + (Math.round(p.wr * 10) / 10) + '%</small>'
     : k === 'kd' ? '<span class="kd' + (p.kd >= 1.5 ? ' high' : p.kd < 1 ? ' low' : '') + '">' + p.kd + '</span>'
     : k === 'mvps' ? '<span class="star">★</span> ' + fmtN(p.mvps)
@@ -496,7 +495,7 @@ th.num,td.num{text-align:right}
           t.players.map(n => '<span class="th1" data-act="player" data-name="' + esc(n) + '" tabindex="0" data-tip="' + esc(n) + '">' + head(n) + '</span>').join('') + '</div><small class="tnm">' + esc(t.name) + '</small></td>' +
           '<td><span class="elopill" style="--rc:' + c + '"><span class="rank" style="color:' + c + '">' + fmtN(t.elo) + '</span></span></td><td class="num">' + t.wins + '</td><td class="num">' + t.losses + '</td><td class="num">' + (games ? Math.round(t.wins / games * 1000) / 10 : 0) + '%</td></tr>'; }).join('') + '</tbody></table></div>'; };
   // ---------- tournaments (HCT Rated) ----------
-  const TCOLS = [['matches', 'Games'], ['wins', 'Wins'], ['wr', 'Win %'], ['kd', 'K/D'], ['mvps', 'MVPs'], ['adr', 'ADR'], ['delta', 'Dmg Delta'], ['bow', 'Bow %'], ['tourn', 'Titles']];
+  const TCOLS = [['matches', 'Games'], ['wins', 'Wins'], ['wr', 'Win %'], ['kd', 'K/D'], ['mvps', 'MVPs'], ['adr', 'ADR'], ['delta', 'Dmg Delta'], ['tourn', 'Titles']];
   const tdate = (ms) => ms ? fmtDate(ms) : '';
   const hexOf = (t, colour) => { const team = (t.teams || []).find(x => x.colour === colour); return team ? team.hex : '#888'; };
   const tname = (t, colour, won) => colour ? '<span class="tn' + (won ? ' w' : '') + '"><i class="tdot" style="background:' + hexOf(t, colour) + '"></i>' + esc(colour) + '</span>' : '<span class="tn tbd">TBD</span>';
