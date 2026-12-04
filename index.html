@@ -331,6 +331,7 @@ th.num,td.num{text-align:right}
   const fmtN = (v) => Number.isInteger(v) ? v.toLocaleString('en-US') : String(v);
 
   const KITS = {shieldless: 'Shieldless', archaic: 'Archaic'};
+  const RKITS = {shieldless: 'Shieldless', archaic: 'Archaic', hct: 'HCF'}; // Results also has HCF tournament games
   // ---------- player heads: real skin on the live site, a generated pixel head here ----------
   const SK = ['#f0c8a0','#e0ac7e','#c68a5c','#8d5a3b','#f6d7b8'], HR = ['#2b1d12','#5a3a1e','#a8743a','#e6c25a','#1c1c1c','#7a2e1e','#d0d0d0','#3b5bd6'], EY = ['#3b6fd8','#2f8f4e','#5a3a1e','#7c3aed'];
   const heads = {};
@@ -399,7 +400,7 @@ th.num,td.num{text-align:right}
       const team = (t) => ({name: t.name, captain: t.captain, score: t.score, players: t.players.map(p => p.name), lines: t.players.map(p => ({name: p.name, uuid: p.uuid,
         elo: sess ? p['session-elo'] : p['elo-after'], eloBefore: p['elo-before'], eloAfter: p['elo-after'], kills: p.kills, deaths: p.deaths, kd: kd2(p.kills, p.deaths),
         dmg: p.done, adr: +(p.done / rounds).toFixed(1), acc: p.swings ? Math.round(Math.min(100, p['sword-hits'] * 100 / p.swings)) : 0, mvps: p.uuid === m.mvp ? 1 : 0}))});
-      RESULTS.push({id: m.id, kit: m.kit, sess, date: mdy(m.time), time: m.time, live: false, a: team(m.red), b: team(m.blue)}); });
+      RESULTS.push({id: m.id, kit: m.kit, sess, firstTo: m['first-to'] || 0, date: mdy(m.time), time: m.time, live: false, a: team(m.red), b: team(m.blue)}); });
     const h = d.hct || {};
     HCT = (h.players || []).map(p => { const matches = p.wins + p.losses; return {name: p.name, uuid: p.uuid, elo: p.elo, matches, wins: p.wins, wr: matches ? p.wins / matches * 100 : 0,
       kd: kd2(p.kills, p.deaths), mvps: p.mvps, adr: p.adr, tourn: p.tournaments, delta: p.delta || 0}; });
@@ -484,7 +485,7 @@ th.num,td.num{text-align:right}
         '<div class="mid">' + (m.live ? '<span class="lv"><i class="livedot"></i>Live</span>' : '<span>Ended</span>') + '<small>' + m.date + '</small></div>' +
         score(m, m.b.score, m.a.score) + team(m.b, 'b') + '</div>').join('') : '<div class="none">No results found.</div>') + numPager(pages);
   };
-  const rSelects = () => 'Kit <select data-act="rkit" aria-label="Kit"><option value="all">All kits</option>' + Object.entries(KITS).map(([k, l]) => '<option value="' + k + '"' + (k === st.rkit ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
+  const rSelects = () => 'Kit <select data-act="rkit" aria-label="Kit"><option value="all">All kits</option>' + Object.entries(RKITS).map(([k, l]) => '<option value="' + k + '"' + (k === st.rkit ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
     ' Play session <select data-act="rsess" aria-label="Play session"><option value="all">All</option>' + (LIVE ? '<option value="live"' + (st.rsess === 'live' ? ' selected' : '') + '>Live (#' + LIVE.n + ')</option>' : '') + SESS.map(x => '<option value="' + x.n + '"' + (String(x.n) === st.rsess ? ' selected' : '') + '>Play Session #' + x.n + '</option>').join('') + '</select>';
   // ---------- Chosen Teams: the live board shows teams (all their heads together) by team ELO ----------
   const teamTable = (teams) => { const q = st.q.trim().toLowerCase(); const list = teams.map((t, i) => ({...t, place: i + 1})).filter(t => !q || t.name.toLowerCase().includes(q) || t.players.some(n => n.toLowerCase().includes(q)));
@@ -530,7 +531,7 @@ th.num,td.num{text-align:right}
   const matchView = () => {
     const m = st.matchId ? RESULTS.find(r => r.id === st.matchId) : RESULTS[st.match];
     if (!m) return st.matchId ? '<div class="none big">' + (RESULTS.length ? 'Match #' + esc(st.matchId) + ' isn\'t here yet. New matches show up within a couple of minutes, so try refreshing soon.' : 'Loading...') + '</div>' : '';
-    const sessName = m.sess === 'live' ? 'Play Session #' + (LIVE ? LIVE.n : '') : m.sess ? 'Play Session #' + m.sess : 'Rated match';
+    const sessName = m.kit === 'hct' ? 'HCF Tournament' : m.sess === 'live' ? 'Play Session #' + (LIVE ? LIVE.n : '') : m.sess ? 'Play Session #' + m.sess : 'Rated match';
     const mvp = m.a.lines.concat(m.b.lines).find(l => l.mvps);
     const card = (t, other, side) => '<div class="tcard"><div class="thd"><span class="t' + side + '">' + esc(t.name) + '</span><b class="sc' + (!m.live && t.score > other.score ? ' w' : '') + '">' + t.score + '</b></div>' +
       t.lines.map((p, i) => '<div class="pl" data-act="player" data-name="' + esc(p.name) + '" data-kit="' + m.kit + '" tabindex="0"><div class="plt">' + head(p.name) + '<span class="pn">' + esc(p.name) + '</span>' + (p.uuid === t.captain ? CROWN_ICON : '') + '<span class="epill">' + (m.sess ? sessElo(p.elo) : rank(p.elo)) + '</span></div>' +
@@ -538,7 +539,7 @@ th.num,td.num{text-align:right}
     const rows3 = [['Score', m.a.score + ' - ' + m.b.score], ['MVP', mvp ? esc(mvp.name) : '-']];
     return '<div class="mhead"><button type="button" class="back" data-act="view" data-view="results">&larr; Results</button><span class="mid6">#' + m.id + '</span></div>' +
       '<div class="mgrid">' + card(m.a, m.b, 'a') +
-      '<div class="ccard"><div class="cs">' + sessName + ' <span class="muted">· Best of 3</span></div><div class="muted">' + KITS[m.kit] + ' · ' + m.date + '</div>' +
+      '<div class="ccard"><div class="cs">' + sessName + ' <span class="muted">· ' + (m.firstTo ? 'First to ' + m.firstTo : 'Best of 3') + '</span></div><div class="muted">' + RKITS[m.kit] + ' · ' + m.date + '</div>' +
         '<div class="cst">' + (m.live ? '<span class="lv"><i class="livedot"></i>Live</span>' : 'Ended') + '</div>' +
         '<div class="rounds">' + rows3.map(([l, v]) => '<div><span class="muted">' + l + '</span><span>' + v + '</span></div>').join('') + '</div></div>' +
       card(m.b, m.a, 'b') + '</div>';
@@ -675,7 +676,7 @@ th.num,td.num{text-align:right}
     else if (a === 'pg') st.page = +t.dataset.p;
     else if (a === 'stab') st.stab = t.dataset.k;
     else if (a === 'copyip') { try { navigator.clipboard.writeText('dogfights.live'); } catch (err) {} const m = $('ipmsg'); if (m) m.textContent = 'Copied!'; return; }
-    else if (a === 'player') { st.back = {view: st.view, session: st.session, page: st.page, match: st.match}; st.player = t.dataset.name; st.pkit = t.dataset.kit || (st.view === 'live' && LIVE ? LIVE.kit : st.session ? sess().kit : st.kit); st.view = 'player'; scrollTo(0, 0); }
+    else if (a === 'player') { st.back = {view: st.view, session: st.session, page: st.page, match: st.match}; st.player = t.dataset.name; st.pkit = t.dataset.kit || (st.view === 'live' && LIVE ? LIVE.kit : st.session ? sess().kit : st.kit); if (!KITS[st.pkit]) st.pkit = 'shieldless'; st.view = 'player'; scrollTo(0, 0); }
     else if (a === 'pkit') st.pkit = t.dataset.k;
     else if (a === 'pback') { const b = st.back || {view: 'board'}; st.view = b.view; st.session = b.session || 0; st.page = b.page || 0; st.match = b.match; }
     else if (a === 'match') { st.view = 'match'; st.match = +t.dataset.i; st.matchId = null; scrollTo(0, 0); }
