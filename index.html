@@ -331,7 +331,8 @@ th.num,td.num{text-align:right}
   const fmtN = (v) => Number.isInteger(v) ? v.toLocaleString('en-US') : String(v);
 
   const KITS = {shieldless: 'Shieldless', archaic: 'Archaic'};
-  const RKITS = {shieldless: 'Shieldless', archaic: 'Archaic', hct: 'HCF'}; // Results also has HCF tournament games
+  const RKITS = {shieldless: 'Shieldless', archaic: 'Archaic', hct: 'HCT Rated'}; // Results also has HCT Rated games
+  const KLABEL = k => RKITS[k] || k; // a play session's kit (HCT Rated sessions too)
   // ---------- player heads: real skin on the live site, a generated pixel head here ----------
   const SK = ['#f0c8a0','#e0ac7e','#c68a5c','#8d5a3b','#f6d7b8'], HR = ['#2b1d12','#5a3a1e','#a8743a','#e6c25a','#1c1c1c','#7a2e1e','#d0d0d0','#3b5bd6'], EY = ['#3b6fd8','#2f8f4e','#5a3a1e','#7c3aed'];
   const heads = {};
@@ -400,7 +401,7 @@ th.num,td.num{text-align:right}
       const team = (t) => ({name: t.name, captain: t.captain, score: t.score, players: t.players.map(p => p.name), lines: t.players.map(p => ({name: p.name, uuid: p.uuid,
         elo: sess ? p['session-elo'] : p['elo-after'], eloBefore: p['elo-before'], eloAfter: p['elo-after'], kills: p.kills, deaths: p.deaths, kd: kd2(p.kills, p.deaths),
         dmg: p.done, adr: +(p.done / rounds).toFixed(1), acc: p.swings ? Math.round(Math.min(100, p['sword-hits'] * 100 / p.swings)) : 0, mvps: p.uuid === m.mvp ? 1 : 0}))});
-      RESULTS.push({id: m.id, kit: m.kit, sess, firstTo: m['first-to'] || 0, date: mdy(m.time), time: m.time, live: false, a: team(m.red), b: team(m.blue)}); });
+      RESULTS.push({id: m.id, kit: m.kit, sess, tourney: m.kit === 'hct' && !m.queue, firstTo: m['first-to'] || 0, date: mdy(m.time), time: m.time, live: false, a: team(m.red), b: team(m.blue)}); });
     const h = d.hct || {};
     HCT = (h.players || []).map(p => { const matches = p.wins + p.losses; return {name: p.name, uuid: p.uuid, elo: p.elo, matches, wins: p.wins, wr: matches ? p.wins / matches * 100 : 0,
       kd: kd2(p.kills, p.deaths), mvps: p.mvps, adr: p.adr, tourn: p.tournaments, delta: p.delta || 0}; });
@@ -433,7 +434,7 @@ th.num,td.num{text-align:right}
   // skip = how many top rows are already shown elsewhere on page 1 (the podium)
   const pageOf = (rows, skip = 0) => { const pages = Math.max(1, Math.ceil(rows.length / PER)); st.page = Math.min(st.page, pages - 1); return {list: rows.slice(st.page ? st.page * PER : skip, st.page * PER + PER), pages}; };
   const label = () => st.view === 'live' ? 'Live Events' : st.session ? 'Play Session #' + st.session : 'Rated Season 1';
-  const sub = () => st.view === 'live' ? !LIVE ? '' : 'Play Session #' + LIVE.n + ' · ' + KITS[LIVE.kit] + ' · ' + LIVE.when + ' · ' + (LIVE.teams ? LIVE.teams.length + ' teams' : LIVE.rows.length + ' players') : st.session ? KITS[sess().kit] + ' · ' + sess().date + ' · ' + sess().rows.length + ' players' : KITS[st.kit] + ' · all rated matches';
+  const sub = () => st.view === 'live' ? !LIVE ? '' : 'Play Session #' + LIVE.n + ' · ' + KLABEL(LIVE.kit) + ' · ' + LIVE.when + ' · ' + (LIVE.teams ? LIVE.teams.length + ' teams' : LIVE.rows.length + ' players') : st.session ? KLABEL(sess().kit) + ' · ' + sess().date + ' · ' + sess().rows.length + ' players' : KITS[st.kit] + ' · all rated matches';
 
   // ---------- shared pieces ----------
   const NAV = [['Leaderboard', '#', true], ['Live Events', '#'], ['Results', '#'], ['Tournaments', '#'], ['Store', '#'], ['Discord', 'https://discord.gg/QV7YBKmrd6']];
@@ -519,7 +520,7 @@ th.num,td.num{text-align:right}
     const rows = HCT.slice().sort((a, b) => b[st.sort === 'elo' || TCOLS.some(c => c[0] === st.sort) ? st.sort : 'elo'] - a[st.sort === 'elo' || TCOLS.some(c => c[0] === st.sort) ? st.sort : 'elo']).map((p, i) => ({...p, place: i + 1})).filter(p => !q || p.name.toLowerCase().includes(q));
     const top = TLIVE ? '<div class="tlive" role="button" tabindex="0" data-act="tn" data-n="live"><span class="lv"><i class="livedot"></i>Live</span><b>Tournament #' + TLIVE.n + '</b><span class="muted">' + TLIVE['teams-count'] + ' teams' + (TLIVE['team-size'] ? ' of ' + TLIVE['team-size'] : '') + ' · ' + (STAGES[TLIVE.stage] || '') + '</span><span class="go">View bracket &rarr;</span></div>'
       : TSCHED ? '<div class="tlive"><b>Next tournament</b><span class="muted">' + new Date(TSCHED.start).toLocaleString('en-US', {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' · ' + TSCHED['teams-count'] + ' teams · ' + TSCHED['signed-up'] + ' signed up</span><span class="muted">Sign up in game and be online by the start time to play.</span></div>'
-      : '<div class="tlive"><b>No tournament right now</b><span class="muted">Tournaments are announced in our Discord.</span></div>';
+      : '<div class="tlive"><b>No tournaments for now</b><span class="muted">HCT Rated is played in the queue now. Past tournaments are below.</span></div>';
     const past = TPAST.length ? TPAST.map(t => '<div class="tpast" role="button" tabindex="0" data-act="tn" data-n="' + t.n + '"><b>#' + t.n + '</b><span>' + tdate(t.time) + '</span><span class="muted">' + t['teams-count'] + ' teams of ' + t['team-size'] + '</span>' + (t.champion ? '<span class="tn w"><i class="tdot" style="background:' + hexOf(t, t.champion) + '"></i>' + esc(t.champion) + ' won</span>' : '<span></span>') + '</div>').join('') : '<div class="none">No finished tournaments yet.</div>';
     const sortOk = st.sort === 'elo' || TCOLS.some(c => c[0] === st.sort);
     if (!sortOk) st.sort = 'elo';
@@ -531,7 +532,7 @@ th.num,td.num{text-align:right}
   const matchView = () => {
     const m = st.matchId ? RESULTS.find(r => r.id === st.matchId) : RESULTS[st.match];
     if (!m) return st.matchId ? '<div class="none big">' + (RESULTS.length ? 'Match #' + esc(st.matchId) + ' isn\'t here yet. New matches show up within a couple of minutes, so try refreshing soon.' : 'Loading...') + '</div>' : '';
-    const sessName = m.kit === 'hct' ? 'HCF Tournament' : m.sess === 'live' ? 'Play Session #' + (LIVE ? LIVE.n : '') : m.sess ? 'Play Session #' + m.sess : 'Rated match';
+    const sessName = m.tourney ? 'HCF Tournament' : m.sess === 'live' ? 'Play Session #' + (LIVE ? LIVE.n : '') : m.sess ? 'Play Session #' + m.sess : 'Rated match';
     const mvp = m.a.lines.concat(m.b.lines).find(l => l.mvps);
     const card = (t, other, side) => '<div class="tcard"><div class="thd"><span class="t' + side + '">' + esc(t.name) + '</span><b class="sc' + (!m.live && t.score > other.score ? ' w' : '') + '">' + t.score + '</b></div>' +
       t.lines.map((p, i) => '<div class="pl" data-act="player" data-name="' + esc(p.name) + '" data-kit="' + m.kit + '" tabindex="0"><div class="plt">' + head(p.name) + '<span class="pn">' + esc(p.name) + '</span>' + (p.uuid === t.captain ? CROWN_ICON : '') + '<span class="epill">' + (m.sess ? sessElo(p.elo) : rank(p.elo)) + '</span></div>' +
