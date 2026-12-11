@@ -213,7 +213,7 @@ th.num,td.num{text-align:right}
 .themed .plt .pn{font-weight:600}
 .themed .crown{color:#d1a32a;flex:none}
 .themed .epill{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
-.themed .pst7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px;text-align:center}.themed .pst7.hct{grid-template-columns:repeat(5,1fr)}
+.themed .pst7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px;text-align:center}.themed .pst7.hct{grid-template-columns:repeat(5,1fr)}.pst7.hct6{grid-template-columns:repeat(6,1fr)}
 .themed .kitn{font-weight:700;text-shadow:1px 1px 0 rgba(0,0,0,.55)}.themed .kitn.diamond{color:#4aedd9}.themed .kitn.bard{color:#f5d742}.themed .kitn.archer{color:#c47d48}
 .themed .pst7 small{display:block;color:var(--muted);font-size:11px}
 .themed .pst7 b{font-size:13px;font-weight:600}
@@ -401,7 +401,7 @@ th.num,td.num{text-align:right}
       const sess = m.session > 0 ? (LIVE && m.session === LIVE.n ? 'live' : m.session) : 0, rounds = Math.max(1, m.rounds || 1);
       const team = (t) => ({name: t.name, captain: t.captain, score: t.score, players: t.players.map(p => p.name), lines: t.players.map(p => ({name: p.name, uuid: p.uuid,
         elo: sess ? p['session-elo'] : p['elo-after'], eloBefore: p['elo-before'], eloAfter: p['elo-after'], kills: p.kills, deaths: p.deaths, kd: kd2(p.kills, p.deaths),
-        dmg: p.done, taken: p.taken || 0, kit: p.kit || '', pots: p['pots-used'] || 0, adr: +(p.done / rounds).toFixed(1), acc: p.swings ? Math.round(Math.min(100, p['sword-hits'] * 100 / p.swings)) : 0, mvps: p.uuid === m.mvp ? 1 : 0}))});
+        dmg: p.done, taken: p.taken || 0, kit: p.kit || '', pots: p['pots-used'] || 0, effects: p['effects-given'] || 0, adr: +(p.done / rounds).toFixed(1), acc: p.swings ? Math.round(Math.min(100, p['sword-hits'] * 100 / p.swings)) : 0, mvps: p.uuid === m.mvp ? 1 : 0}))});
       RESULTS.push({id: m.id, kit: m.kit, sess, tourney: m.kit === 'hct' && !m.queue, firstTo: m['first-to'] || 0, date: mdy(m.time), time: m.time, live: false, a: team(m.red), b: team(m.blue)}); });
     const h = d.hct || {};
     HCT = (h.players || []).map(p => { const matches = p.wins + p.losses; return {name: p.name, uuid: p.uuid, elo: p.elo, matches, wins: p.wins, wr: matches ? p.wins / matches * 100 : 0,
@@ -524,6 +524,8 @@ th.num,td.num{text-align:right}
   const CROWN_ICON = '<svg class="crown" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-label="Captain"><path d="M1.5 10.5h11M2 9l-1-6 3.5 3L7 1.5 9.5 6 13 3l-1 6z"/></svg>';
   const STATS = [['Kills', 'kills'], ['Deaths', 'deaths'], ['K/D', 'kd'], ['Damage', 'dmg'], ['ADR', 'adr'], ['Acc %', 'acc'], ['MVPs', 'mvps']];
   const HSTATS = [['Kit', 'kit'], ['Damage', 'dmg'], ['Dmg Taken', 'taken'], ['Pots Used', 'pots'], ['MVPs', 'mvps']];
+  // bards also show how many effects they gave their team
+  const BSTATS = [['Kit', 'kit'], ['Damage', 'dmg'], ['Dmg Taken', 'taken'], ['Pots Used', 'pots'], ['Effects', 'effects'], ['MVPs', 'mvps']];
   const matchView = () => {
     const m = st.matchId ? RESULTS.find(r => r.id === st.matchId) : RESULTS[st.match];
     if (!m) return st.matchId ? '<div class="none big">' + (RESULTS.length ? 'Match #' + esc(st.matchId) + ' isn\'t here yet. New matches show up within a couple of minutes, so try refreshing soon.' : 'Loading...') + '</div>' : '';
@@ -531,7 +533,7 @@ th.num,td.num{text-align:right}
     const mvp = m.a.lines.concat(m.b.lines).find(l => l.mvps);
     const card = (t, other, side) => '<div class="tcard"><div class="thd"><span class="t' + side + '">' + esc(t.name) + '</span><b class="sc' + (!m.live && t.score > other.score ? ' w' : '') + '">' + t.score + '</b></div>' +
       t.lines.map((p, i) => '<div class="pl" data-act="player" data-name="' + esc(p.name) + '" data-kit="' + m.kit + '" tabindex="0"><div class="plt">' + head(p.name) + '<span class="pn">' + esc(p.name) + '</span>' + (p.uuid === t.captain ? CROWN_ICON : '') + '<span class="epill">' + (m.sess ? sessElo(p.elo) : rank(p.elo)) + '</span></div>' +
-        '<div class="pst7' + (m.kit === 'hct' ? ' hct' : '') + '">' + (m.kit === 'hct' ? HSTATS : STATS).map(([l, k]) => '<div><small>' + l + '</small><b>' + (k === 'kit' ? kitTag(p.kit) : fmtN(p[k])) + '</b></div>').join('') + '</div></div>').join('') + '</div>';
+        '<div class="pst7' + (m.kit === 'hct' ? (p.kit === 'bard' ? ' hct6' : ' hct') : '') + '">' + (m.kit === 'hct' ? (p.kit === 'bard' ? BSTATS : HSTATS) : STATS).map(([l, k]) => '<div><small>' + l + '</small><b>' + (k === 'kit' ? kitTag(p.kit) : fmtN(p[k])) + '</b></div>').join('') + '</div></div>').join('') + '</div>';
     const rows3 = [['Score', m.a.score + ' - ' + m.b.score], ['MVP', mvp ? esc(mvp.name) : '-']];
     return '<div class="mhead"><button type="button" class="back" data-act="view" data-view="results">&larr; Results</button><span class="mid6">#' + m.id + '</span></div>' +
       '<div class="mgrid">' + card(m.a, m.b, 'a') +
