@@ -313,6 +313,7 @@ th.num,td.num{text-align:right}
 .themed .ih .pr{color:var(--accent);display:inline-flex;align-items:center;gap:8px}
 .themed .inf{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--accent);font-size:12px;font-weight:700;cursor:help}
 .themed .itip{position:absolute;right:-6px;bottom:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 11px;color:var(--text);font-size:13px;font-weight:400;white-space:nowrap;display:none;z-index:3}
+.themed .item:not(.supporter) .itip{width:max-content;max-width:220px;white-space:normal;line-height:1.4}
 .themed .inf:hover .itip,.themed .inf:focus .itip{display:block}
 .themed .supporter .ih b{display:flex;align-items:center;gap:8px}
 .themed .supporter .inf{border-color:currentColor;flex:none}
@@ -651,7 +652,11 @@ th.num,td.num{text-align:right}
   // ---------- store ----------
   const STORE_TABS = [['home', 'Home'], ['reset', 'Stats Reset'], ['ranks', 'Ranks'], ['cases', 'Cases']];
   const ITEMS = {
-    reset: [{name: 'Stats Reset', price: '$15.99', text: 'Restarts all of your stats.'}],
+    reset: [
+      {name: 'Shieldless', price: '$12.99', text: 'Resets your Shieldless stats, rank and ELO only. Confirm in Minecraft chat.'},
+      {name: 'Archaic', price: '$12.99', text: 'Resets your Archaic stats, rank and ELO only. Confirm in Minecraft chat.'},
+      {name: 'HCT', price: '$12.99', text: 'Resets your HCT stats, rank and ELO only. Confirm in Minecraft chat.'}
+    ],
     ranks: [{name: 'Supporter Rank', price: '$5.99', perks: [
       '3 Deluxe keys and 3 Standard keys each day you log in',
       'Skip the server capacity queue',
