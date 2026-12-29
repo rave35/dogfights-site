@@ -695,6 +695,14 @@ th.num,td.num{text-align:right}
       'Trims — Pink Hearts, Aqua Hearts, Sleepy, Candy, Lovey Dovy',
       'Kill effects — Diamond Jackpot, Aqua Heartburst, Aqua Gutted, Aqua Chopped Up',
       'Bow trail — Diamond Trail'
+    ]}, {id: 7923455, name: 'Supporter+ Rank', price: '$7.99', sub: true, perks: [
+      'Everything in the Supporter rank',
+      'The Host item: host your own private games (never rated)',
+      'Pick the mode (Archaic, Shieldless or HCT), the map and who plays',
+      'Settings: spectators, first to 1-10, drafted or chosen, 1v1 to 10v10',
+      'Scenarios, or bards and archers for HCT',
+      'Every cosmetic while you have the rank (not earned titles)',
+      'Billed monthly, cancel any time'
     ]}],
     cases: [
       {id: 7886440, name: 'Standard Case 3x', price: '$1.99', text: '3 Standard cases'},
@@ -738,7 +746,7 @@ th.num,td.num{text-align:right}
       if (account.id === 1939730 && account.disabled === false && account.supports_usernames) {
         for (const item of products) {
           const match = packages.find(p => p.id === item.id);
-          if (match && match.currency === 'USD' && match.type === 'single' &&
+          if (match && match.currency === 'USD' && match.type === (item.sub ? 'subscription' : 'single') &&
               '$' + Number(match.base_price).toFixed(2) === item.price) activePackages.add(item.id);
         }
       }
@@ -759,7 +767,7 @@ th.num,td.num{text-align:right}
     if (!activePackages.has(id)) return;
     selected = products.find(p => p.id === id);
     $('orderTitle').textContent = selected.name + (ITEMS.reset.includes(selected) ? ' Stats Reset' : '');
-    $('orderPrice').textContent = selected.price;
+    $('orderPrice').textContent = selected.price + (selected.sub ? ' a month' : '');
     orderError.textContent = '';
     ign.value = '';
     order.showModal();
@@ -793,7 +801,8 @@ th.num,td.num{text-align:right}
       const basket = await tebex(tbStore + '/baskets', {username, complete_url:back, cancel_url:back}, current.signal);
       if (!basket.ident || basket.username?.toLowerCase() !== username.toLowerCase()) throw new Error('Invalid username');
       const updated = await tebex('/baskets/' + encodeURIComponent(basket.ident) + '/packages',
-        {package_id:String(selected.id), quantity:1}, current.signal);
+        selected.sub ? {package_id:String(selected.id), quantity:1, type:'subscription'}
+          : {package_id:String(selected.id), quantity:1}, current.signal);
       const url = new URL(updated.links?.checkout || basket.links?.checkout);
       if (url.protocol !== 'https:' || !url.hostname.endsWith('.tebex.io')) throw new Error('Invalid checkout');
       if (request === current && order.open && !current.signal.aborted) location.assign(url.href);
@@ -809,7 +818,7 @@ th.num,td.num{text-align:right}
     const info = it.perks
       ? '<span class="inf" tabindex="0" aria-label="Supporter perks">i<span class="itip"><ul>' + it.perks.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></span></span>'
       : '<span class="inf" tabindex="0" aria-label="What this does: ' + it.text + '">!<span class="itip">' + it.text + '</span></span>';
-    return '<div class="item' + (it.perks ? ' supporter' : '') + '"><div class="ih"><b>' + (it.perks ? info : '') + it.name + '</b><span class="pr">' + it.price + (it.perks ? '' : info) + '</span></div><button type="button" class="buy" data-act="buy" data-id="' + it.id + '" ' + (activePackages.has(it.id) ? '>Buy' : 'disabled>Coming soon') + '</button></div>';
+    return '<div class="item' + (it.perks ? ' supporter' : '') + '"><div class="ih"><b>' + (it.perks ? info : '') + it.name + '</b><span class="pr">' + it.price + (it.sub ? '/mo' : '') + (it.perks ? '' : info) + '</span></div><button type="button" class="buy" data-act="buy" data-id="' + it.id + '" ' + (activePackages.has(it.id) ? '>Buy' : 'disabled>Coming soon') + '</button></div>';
   };
   const storeView = () => heroT(true) +
     '<div class="sbody"><div class="sside"><nav class="smenu"><button type="button" data-act="view" data-view="home">HOME</button>' +
