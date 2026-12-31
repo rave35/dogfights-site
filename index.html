@@ -289,11 +289,13 @@ th.num,td.num{text-align:right}
 .themed .scopy svg,.themed .sdisc svg{filter:drop-shadow(0 1px 3px #000)}
 
 .themed .sbody{display:grid;grid-template-columns:290px 1fr;gap:48px;width:min(1280px,100%);margin:-60px auto 0;padding:0 24px 60px;position:relative;z-index:1;align-items:start}
-.themed .smenu,.themed .spay,.themed .smain{background:var(--panel);border:1px solid var(--line)}
+.themed .smenu,.themed .spay,.themed .smain{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.themed .spay{overflow:visible}
 .themed .smenu{display:grid;padding:10px 0}
 .themed .smenu button{background:none;border:0;text-align:left;padding:12px 18px;font-size:19px;color:var(--text)}
-.themed .smenu button:hover{color:#fff}
-.themed .smenu button.on{color:var(--accent)}
+.themed .smenu button{border-left:3px solid transparent;transition:background .15s,color .15s}
+.themed .smenu button:hover{color:#fff;background:#ffffff08}
+.themed .smenu button.on{color:var(--accent);border-left-color:var(--accent);background:#ffffff06}
 .themed .smenu button,.themed .smenu .smlink{display:flex;align-items:center;gap:10px}
 .themed .smenu .smlink{padding:12px 18px;font-size:19px;color:var(--text)}
 .themed .smenu .smlink:hover{color:#fff}
@@ -306,11 +308,13 @@ th.num,td.num{text-align:right}
 .themed .smain p{margin:0 0 12px}
 .themed .smain h2{margin:0 0 18px;font-size:22px;font-weight:600}
 .themed .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.themed .item{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:16px;min-height:195px}
+.themed .item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:195px;transition:border-color .15s,transform .15s}
+.themed .item:hover{border-color:#3a3a40;transform:translateY(-2px)}
+.themed .item .desc{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 .themed .item .buy{margin-top:auto}
 .themed .ih{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .themed .ih b{font-size:19px}
-.themed .ih .pr{color:var(--accent);display:inline-flex;align-items:center;gap:8px}
+.themed .ih .pr{color:var(--accent);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .themed .inf{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--accent);font-size:12px;font-weight:700;cursor:help}
 .themed .itip{position:absolute;right:-6px;bottom:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 11px;color:var(--text);font-size:13px;font-weight:400;white-space:nowrap;display:none;z-index:3}
 .themed .item:not(.supporter) .itip{width:max-content;max-width:220px;white-space:normal;line-height:1.4}
@@ -323,7 +327,8 @@ th.num,td.num{text-align:right}
 .themed .supporter .itip li::marker{color:#55e6f2}
 @media(max-width:480px){.themed .supporter .itip{left:-32px}}
 .themed .item p{margin:0;color:var(--muted);font-size:15px;flex:1}
-.themed .buy{border:0;border-radius:6px;padding:10px;background:var(--accent);color:#17171a;font-weight:600}
+.themed .buy{border:0;border-radius:6px;padding:10px;background:var(--accent);color:#17171a;font-weight:600;transition:filter .15s}
+.themed .buy:not(:disabled):hover{filter:brightness(1.08)}
 .themed .buy:disabled{cursor:default}
 .themed .sfoot{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:800px){.themed .shero{height:auto;padding:70px 0 90px}.themed .shrow{grid-template-columns:1fr;justify-items:center;gap:22px}.themed .sdisc{justify-self:center;flex-direction:row-reverse;text-align:left}.themed .sbody{grid-template-columns:1fr;gap:20px}.themed .smain{padding:22px}}
@@ -336,19 +341,26 @@ th.num,td.num{text-align:right}
 @media(max-width:700px){[data-v="9"] .bar{gap:10px}[data-v="9"] .bar .brand{width:100%}[data-v="9"] .bar .links{flex:1 1 100%;margin-left:-10px}[data-v="9"] .bar input{width:100%}
   .themed .pod .nm{font-size:15px}.themed .p1 .nm{font-size:17px}.themed .pod .body{width:44px;height:88px}.themed .p1 .body{width:52px;height:104px}}
 
-#order{margin:auto;width:min(404px,calc(100vw - 32px));padding:24px;color:var(--text);background:var(--panel);border:1px solid #39393f;border-radius:10px;box-shadow:0 18px 70px #0007}
-#order::backdrop{background:#000a}
-#order h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 20px;font-size:20px;line-height:1.25}
-#orderPrice{color:var(--accent);font-size:16px;font-weight:500}
+#order{margin:auto;width:min(420px,calc(100vw - 32px));padding:26px;color:var(--text);background:var(--panel);border:1px solid #39393f;border-radius:14px;box-shadow:0 24px 80px #000a}
+#order[open]{animation:orderIn .18s ease-out}
+@keyframes orderIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+#order::backdrop{background:#000b;backdrop-filter:blur(3px)}
+#order h2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px;font-size:20px;line-height:1.25}
+#orderPrice{color:var(--accent);font-size:14px;font-weight:600;white-space:nowrap;border:1px solid #45454b;border-radius:999px;padding:3px 10px}
+#order #orderDesc{margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line);color:var(--muted)}
+#order #orderDesc:empty{display:none}
 #order label{font-size:14px;font-weight:600}
-#order input{display:block;width:100%;margin:7px 0;padding:11px;background:var(--bg);border:1px solid #45454b;border-radius:6px;font-size:16px}
-#order input:focus{outline:1px solid var(--accent)}
+#order input{display:block;width:100%;margin:8px 0;padding:11px 12px;background:var(--bg);border:1px solid #45454b;border-radius:8px;font-size:16px;color:var(--text);transition:border-color .15s,box-shadow .15s}
+#order input::placeholder{color:#6a6a70}
+#order input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #ecdfcc1f}
 #order p{font-size:13px;line-height:1.5;color:#bdbdc3;margin:0}
 #order #orderError{color:#ffaaaa;margin-top:10px}
 #order #orderError:empty{display:none}
 #order .actions{display:flex;gap:10px;margin-top:22px}
-#order button{font-size:14px;font-weight:600;padding:11px 14px;border-radius:6px}
-#orderCancel{background:transparent;border:1px solid #45454b}
+#order button{font-size:14px;font-weight:600;padding:11px 14px;border-radius:8px}
+#orderCancel{background:transparent;border:1px solid #45454b;transition:background .15s}
+#orderCancel:hover{background:#ffffff0a}
+#order .secure{margin-top:14px;text-align:center;font-size:12px;color:#77777d}
 #orderSubmit{flex:1}
 #orderSubmit:disabled{opacity:.65}
 .themed .buy:enabled:hover{filter:brightness(1.08)}
@@ -359,14 +371,16 @@ th.num,td.num{text-align:right}
 <dialog class="themed" id="order" aria-labelledby="orderTitle">
   <form id="orderForm" novalidate>
     <h2><span id="orderTitle"></span><span id="orderPrice"></span></h2>
+    <p id="orderDesc"></p>
     <label for="orderIgn">Minecraft username</label>
-    <input id="orderIgn" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus required aria-describedby="orderHint orderError">
+    <input id="orderIgn" maxlength="16" placeholder="Your username" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus required aria-describedby="orderHint orderError">
     <p id="orderHint">Enter the Java Edition username that should receive this purchase.</p>
     <p id="orderError" role="alert"></p>
     <div class="actions">
       <button id="orderCancel" type="button">Cancel</button>
       <button id="orderSubmit" class="buy" type="submit">Continue to Tebex</button>
     </div>
+    <p class="secure">Secure checkout by Tebex</p>
   </form>
 </dialog>
 <script>
@@ -686,7 +700,7 @@ th.num,td.num{text-align:right}
       {id: 7886414, name: 'Archaic', price: '$12.99', text: 'Resets your Archaic stats, rank and ELO only. Confirm in Minecraft chat.'},
       {id: 7886405, name: 'HCT', price: '$12.99', text: 'Resets your HCT stats, rank and ELO only. Confirm in Minecraft chat.'}
     ],
-    ranks: [{id: 7886394, name: 'Supporter Rank', price: '$5.99', perks: [
+    ranks: [{id: 7886394, name: 'Supporter Rank', price: '$5.99', blurb: 'Daily keys, queue skip, an aqua name and Supporter cosmetics.', perks: [
       '3 Deluxe keys and 3 Standard keys each day you log in',
       'Skip the server capacity queue',
       'Bypass the regular whitelist (Comp and team locks still apply)',
@@ -695,7 +709,7 @@ th.num,td.num{text-align:right}
       'Trims — Pink Hearts, Aqua Hearts, Sleepy, Candy, Lovey Dovy',
       'Kill effects — Diamond Jackpot, Aqua Heartburst, Aqua Gutted, Aqua Chopped Up',
       'Bow trail — Diamond Trail'
-    ]}, {id: 7923455, name: 'Supporter+ Rank', price: '$7.99', sub: true, perks: [
+    ]}, {id: 7923455, name: 'Supporter+ Rank', price: '$7.99', sub: true, blurb: 'Everything in Supporter, your own private games and every cosmetic.', perks: [
       'Everything in the Supporter rank',
       '1 custom host every month',
       'The Host item: host your own private games (never rated)',
@@ -769,6 +783,7 @@ th.num,td.num{text-align:right}
     selected = products.find(p => p.id === id);
     $('orderTitle').textContent = selected.name + (ITEMS.reset.includes(selected) ? ' Stats Reset' : '');
     $('orderPrice').textContent = selected.price + (selected.sub ? ' a month' : '');
+    $('orderDesc').textContent = selected.blurb || selected.text || '';
     orderError.textContent = '';
     ign.value = '';
     order.showModal();
@@ -810,7 +825,7 @@ th.num,td.num{text-align:right}
     } catch (error) {
       if (request !== current) return;
       clearOrder();
-      orderError.textContent = /Invalid username|Tebex 422/.test(error.message)
+      orderError.textContent = /Invalid username|Tebex 404|Tebex 422/.test(error.message)
         ? 'Check your Minecraft username and try again.' : 'Could not open Tebex. Please try again.';
       ign.focus();
     } finally { clearTimeout(timer); }
@@ -819,12 +834,12 @@ th.num,td.num{text-align:right}
     const info = it.perks
       ? '<span class="inf" tabindex="0" aria-label="Supporter perks">i<span class="itip"><ul>' + it.perks.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></span></span>'
       : '<span class="inf" tabindex="0" aria-label="What this does: ' + it.text + '">!<span class="itip">' + it.text + '</span></span>';
-    return '<div class="item' + (it.perks ? ' supporter' : '') + '"><div class="ih"><b>' + (it.perks ? info : '') + it.name + '</b><span class="pr">' + it.price + (it.sub ? '/mo' : '') + (it.perks ? '' : info) + '</span></div><button type="button" class="buy" data-act="buy" data-id="' + it.id + '" ' + (activePackages.has(it.id) ? '>Buy' : 'disabled>Coming soon') + '</button></div>';
+    return '<div class="item' + (it.perks ? ' supporter' : '') + '"><div class="ih"><b>' + (it.perks ? info : '') + it.name + '</b><span class="pr">' + it.price + (it.sub ? '/mo' : '') + '</span></div>' + (it.blurb || it.text ? '<p class="desc">' + (it.blurb || it.text) + '</p>' : '') + '<button type="button" class="buy" data-act="buy" data-id="' + it.id + '" ' + (activePackages.has(it.id) ? '>Buy' : 'disabled>Coming soon') + '</button></div>';
   };
   const storeView = () => heroT(true) +
     '<div class="sbody"><div class="sside"><nav class="smenu"><button type="button" data-act="view" data-view="home">HOME</button>' +
       STORE_TABS.filter(([k]) => k !== 'home').map(([k, l]) => '<button type="button" data-act="stab" data-k="' + k + '"' + (k === st.stab ? ' class="on"' : '') + '>' + l.toUpperCase() + '</button>').join('') + '</nav>' +
-      '<div class="spay"><div class="sph">Recent Payments</div><div class="spe">Recent payments will show here once the store is live.</div></div></div>' +
+      '<div class="spay"><div class="sph">Recent Payments</div><div class="spe">No payments yet.</div></div></div>' +
     '<div class="smain"><h2>' + STORE_TABS.find(t => t[0] === st.stab)[1] + '</h2><div class="items">' + ITEMS[st.stab].map(storeCard).join('') + '</div></div></div>' + footT;
   // Live tournament: sign-ups (the teams so far) or the double elimination bracket.
   const tournView = () => { const T = TOURN;
