@@ -310,6 +310,8 @@ th.num,td.num{text-align:right}
 .themed .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .themed .item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:195px;transition:border-color .15s,transform .15s}
 .themed .item:hover{border-color:#3a3a40;transform:translateY(-2px)}
+.themed .subhd{margin:18px 0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.themed .subhd:first-child{margin-top:0}
 .themed .item .desc{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 .themed .item .buy{margin-top:auto}
 .themed .ih{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -459,7 +461,8 @@ th.num,td.num{text-align:right}
     const liveTeams = d.live && d.live.teams && d.live.teams.length ? d.live.teams.map(t => ({name: t.name, elo: t.elo, wins: t.wins, losses: t.losses, players: t.players.map(x => x.name)})) : null;
     LIVE = d.live && (d.live.players.length || liveTeams) ? {n: d.live.n, kit: d.live.kit, when: 'Live now', rows: d.live.players.map(p => sessRow(p, bestIn[d.live.n] || {})), teams: liveTeams} : null;
     (d.sessions || []).forEach(x => { if (LIVE && x.n === LIVE.n) return; const rows = x.players.map(p => sessRow(p, bestIn[x.n] || {})); if (!rows.length) return;
-      SESS.push({n: x.n, kit: x.kit, date: x.ended ? fmtDate(x.ended) : '', rows, winner: rows.slice().sort((a, b) => b.elo - a.elo)[0].name}); });
+      const teams = x.teams && x.teams.length ? x.teams.map(t => ({name: t.name, elo: t.elo, wins: t.wins, losses: t.losses, players: t.players.map(p => p.name)})) : null;
+      SESS.push({n: x.n, kit: x.kit, date: x.ended ? fmtDate(x.ended) : '', rows, teams, winner: teams ? teams[0].name : rows.slice().sort((a, b) => b.elo - a.elo)[0].name}); });
     SESS.sort((a, b) => b.n - a.n);
     ms.forEach(m => {
       const sess = m.session > 0 ? (LIVE && m.session === LIVE.n ? 'live' : m.session) : 0, rounds = Math.max(1, m.rounds || 1);
@@ -874,7 +877,7 @@ th.num,td.num{text-align:right}
       return '<div class="bar">' + brandT() + navT() + search() + '</div>' +
       '<div class="tool">' + (st.view === 'live' ? '<span>' + label() + ' · ' + sub() + '</span>' :
         'Leaderboard ' + sessSelect() + '<span>' + sub() + '</span><span class="kitr">Kit ' + kitSelect() + '</span>') + '</div>' +
-      '<div class="dots">' + (st.view === 'live' && LIVE && LIVE.teams ? teamTable(LIVE.teams) : (pod ? podiumFor(rows) : '') + table(list, COLS, true, true) + pager(pages)) + '</div>'; },
+      '<div class="dots">' + (st.view === 'live' && LIVE && LIVE.teams ? teamTable(LIVE.teams) : (st.session && sess() && sess().teams ? '<div class="subhd">Top Teams</div>' + teamTable(sess().teams) + '<div class="subhd">Players</div>' : '') + (pod ? podiumFor(rows) : '') + table(list, COLS, true, true) + pager(pages)) + '</div>'; },
 
   };
 
